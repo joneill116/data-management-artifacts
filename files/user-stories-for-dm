@@ -1,0 +1,99 @@
+Acquisition & Ingestion
+
+As a data manager, I need to acquire third-party data across any transport — SFTP, API, web scraping, inbound email, message queue — and publish it against a well-formed contract consumers can subscribe to, so onboarding a source never requires bespoke plumbing.
+† As a data manager, I need to profile and sample a new source on arrival (cardinality, nulls, type inference, distributions) before committing a normalization mapping, so I understand the data before I trust it.
+
+Extraction & Conformance
+
+As a data manager, I need to extract structured tables from unstructured/semi-structured inputs (PDFs, documents, free text) via ML and parsing, so non-tabular sources enter the same canonical flow.
+As a data manager, I need to map source or extracted data to a canonical model, so all downstream logic operates on one consistent shape regardless of origin.
+As a data manager, I need to validate field types, formats, enums, and structural constraints at the boundary, so malformed data is caught before it pollutes the model.
+
+Identity & Entity Resolution
+
+As a data manager, I need to resolve source identifiers to a canonical ID via managed mapping tables — minting a new ID on first sighting, carrying enough descriptive context to resolve confidently — so every record is stably and uniquely addressable.
+As a data manager, I need to create and govern ID-namespace mapping tables with bi-temporal CRUD workflows, so mappings can be corrected and audited without losing history.
+As a data manager, I need configurable resolution strategies — ISIN/CUSIP/SEDOL cross-referencing, fuzzy name matching, deterministic + probabilistic — so enrichment can resolve identity even when sources disagree.
+† As a data manager, I need to merge and split resolved identities with full lineage and reversibility, so identity errors can be remediated without breaking downstream references.
+
+Mastering & Derivation
+
+As a data manager, I need to master a golden record via source-priority waterfalls — including priority by field — so the canonical value is deterministic and DQ runs on the mastered result, not raw inputs.
+† As a data manager, I need manual overrides governed as a first-class, top-priority source with maker-checker and expiry, so analyst corrections are auditable and don't silently outlive their reason.
+As a data manager, I need a rules engine for derivation and validation rules applied before publish, so business logic is declarative and versioned, not buried in code.
+As a data manager, I need semantic validation of mastered data (e.g., issue date precedes maturity; rating transitions are plausible), so data is internally consistent, not just well-typed.
+As a data manager, I need to query existing published/in-flight data during validation, so context-dependent rules (e.g., the prior rating needed to judge a transition) have the state they require.
+
+Quality & Exception Management
+
+As a data steward, I need failed business-DQ checks to raise actionable work items, so analysts have a queue to investigate and resolve.
+As an analyst, I need UIs to view, create, edit, merge, and compare data tied to those work items — with pre-publish checks identical to the pipeline's — so remediation is safe and consistent with automated logic.
+As a data manager, I need pipeline-level try/catch with dead-letter capture and replay, so technical failures are surfaced, contained, and reprocessable rather than lost.
+† As a data manager, I need to reconcile across sources and against downstream systems (counts, values, completeness), so I can prove what I published matches what I received and what consumers hold.
+† As a data manager, I need DQ expressed as scored metrics over time (completeness, accuracy, timeliness, conformity) against SLA thresholds, so quality is a managed trend, not just a stream of one-off exceptions.
+
+Publication & Delivery
+
+As a data manager, I need configurable publish modes — full, after-image, pure CDC — gated on enrichment/DQ outcome (publish, partial publish, partial-by-key, halt), so delivery behavior matches data confidence.
+As a consumer, I need multiple consumption patterns — scheduled snapshot/delta files (e.g., Parquet), record-by-record after-image events, batched insert/update events, or pure CDC — so I integrate in whatever mode fits my system.
+† As a consumer, I need defined delivery semantics — idempotency keys, at-least-once with dedup, ordering guarantees — so I consume safely without double-counting or gaps.
+As a data manager, I need native integration to Snowflake, Databricks, and similar platforms, so consumers land data without custom ETL.
+As a data product, I need to consume from other data products (e.g., corporate actions feeding the bond master), so products compose into a network rather than re-ingesting raw sources.
+† As a consumer, I need as-of / time-travel reads against the bi-temporal store, so I can reproduce exactly what a report saw on a given date.
+
+Processing & Performance
+
+As a data manager, I need to chunk large inbound sets (millions of rows) and process partitions in parallel, so volume doesn't serialize throughput.
+As a data manager, I need to synchronize chunked work and publish atomically — or emit a completion event once all partitions land — so consumers see a coherent set, not partial state.
+As a data manager, I need ~100k-record inbound flows available to consumers within seconds to minutes, so the platform meets near-real-time expectations.
+† As a data manager, I need rate-limiting, backpressure, and autoscaling, so spikes and vendor rate caps don't topple the pipeline or overrun downstream.
+
+Orchestration & Operations
+
+As a data manager, I need to orchestrate every component above into coherent dataflows, so stages run in dependency order with proper failure handling.
+As a data manager, I need to compose, configure, and view all dataflows through low/no-code tooling, so building and operating pipelines doesn't gate on engineering.
+As an operator, I need to monitor inbound events (e.g., vendor file received in its window), outbound events, and every step between against defined expectations — raising exceptions when expectations are missed — so SLA breaches are detected proactively.
+As a platform owner, I need to inject autonomous agents into flows in place of human steps, so operations scale without linear ops headcount.
+† As an operator, I need alerting (to humans and systems) on expectation misses, SLA breaches, and failures, so the right party is engaged the moment something is at risk.
+
+Governance, Lineage & Audit
+
+As a data manager, I need every change captured with bi-temporal versioning and full audit, so I can answer "what did we know, and when" and reconstruct any past state.
+† As a data manager, I need end-to-end, field-level lineage and provenance — which source contributed which mastered value through which rules — so any value is fully explainable to origin.
+As a data manager, I need a registry to manage all data schemas with versioning, so contracts are discoverable and change is controlled.
+† As a data manager, I need to classify schema changes as breaking vs non-breaking and assess consumer impact before release, so I evolve contracts without silently breaking subscribers.
+† As a data manager, I need data contracts as first-class managed artifacts (schema + SLA + semantics + owner), so producers and consumers share an enforceable agreement, not just a schema.
+As a platform owner, I need every service, database, and data product to have an accountable owner, so there's clear stewardship and escalation.
+As a data manager, I need version control, change-management procedures, and parallel-run-against-prod for all components and orchestrations, so changes are validated against production before cutover.
+† As a data manager, I need configuration (mappings, rules, client views) versioned as data and treated as a deterministic input, so outputs are reproducible as a function of (data_version, config_version).
+† As a governance lead, I need maker-checker approval on overrides, config changes, and publishes, so sensitive actions require independent sign-off.
+† As a data manager, I need to certify/sign off releases and regression-test against golden datasets, so changes don't silently degrade output quality.
+
+Security, Entitlements & Compliance
+
+† As a platform owner, I need row/column-level access control and entitlements across data products and UIs, so users see only the data they're authorized to.
+† As a compliance owner, I need to track and enforce vendor redistribution rights and per-client entitlements, so we never serve licensed data (Bloomberg, RIMES) to a consumer who isn't permitted it.
+† As a compliance owner, I need PII handling — masking/tokenization in lower environments and a defensible reconciliation of right-to-erasure against immutable bi-temporal history — so we meet regulatory obligations without breaking auditability.
+As a data manager, I need retention policies on storage (e.g., S3 lifecycle), so we don't accumulate or pay for data beyond its useful/lawful life.
+† As a compliance owner, I need control over where data physically resides and crosses regions, so we meet residency and sovereignty requirements.
+
+Discovery & Knowledge
+
+As a user, I need full-text/faceted search (Elastic/OpenSearch) over data across all products from one UI, so I can find records without knowing which product holds them.
+As a user, I need a catalog to discover and understand every data product I manage or can consume, so reuse beats rebuild.
+† As a user, I need a business glossary and data dictionary tying canonical fields to agreed definitions, so "rating" or "maturity" means the same thing to everyone.
+As a user, I need a knowledge graph linking key entities and relationships across products (companies, instruments, issuers, hierarchies), so I can traverse and reason over connections, not just rows.
+
+Cost, Observability & Resilience
+
+As a platform owner, I need cost attribution across dataflows, databases, and storage, so I can see and optimize the unit economics of each product.
+As an operator, I need end-to-end observability — client → solution → dataflow → expectation — surfaced as operational BI, so I can distinguish healthy from at-risk at a glance.
+† As a platform owner, I need backup, disaster recovery, and defined RTO/RPO, so a failure doesn't cost data or breach delivery SLAs.
+
+Platform & Extensibility
+
+As a data manager, I need to minimize physical copying table-to-table (favoring views, references, compute-on-read), so we cut storage cost and copy-drift.
+† As a data manager, I need deterministic replay and historical backfill from a point in time without re-ingesting sources, so I can correct logic or restate history confidently.
+† As a platform owner, I need client-specific configuration and isolation, so one canonical pipeline serves multiple clients/consumers with their own views and entitlements.
+† As a data manager, I need self-service onboarding for new sources and consumers, so growth doesn't bottleneck on a central team.
+As a platform owner, I need the platform extensible — pluggable components, custom rules, injected agents — so new requirements extend the platform rather than fork it.
